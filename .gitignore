@@ -1,0 +1,5 @@
+.env
+.ipynb_checkpoints/
+cars_db/
+cars_db_ozet/
+__pycache__/
