@@ -8,7 +8,7 @@ Dataset: [Insurance Claims Data (amanxai.com)](https://amanxai.com/2024/04/01/cl
 
 | | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
-| Ours: SMOTE (train only) + Logistic Regression | 0.55 | 0.08 | 0.57 | 0.14 |
+| Ours: SMOTE (train only) + Logistic Regression | 0.54 | 0.08 | 0.58 | 0.14 |
 | Reference: oversampling before the split + Random Forest | 0.98 | 0.96 | 1.00 | 0.98 |
 | Reference without leakage (oversampling train only) | 0.91 | 0.09 | 0.04 | 0.06 |
 
