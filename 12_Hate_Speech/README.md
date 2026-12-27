@@ -11,9 +11,9 @@ Note: the data contains real tweets with heavy abuse. The notebook shows no exam
 
 | Method | Train acc. | Test acc. | Macro F1 | Hate caught | Hate predictions correct |
 |---|---|---|---|---|---|
-| Reference: CountVectorizer + Decision Tree | 0.999 | 0.875 | 0.70 | 0.34 | 0.36 |
-| CountVectorizer + Random Forest | 0.997 | 0.897 | 0.70 | 0.24 | 0.49 |
-| TF-IDF + SMOTE + Logistic Regression | 0.923 | 0.867 | 0.73 | 0.53 | 0.33 |
+| Reference: CountVectorizer + Decision Tree | 0.999 | 0.876 | 0.70 | 0.35 | 0.37 |
+| CountVectorizer + Random Forest | 0.997 | 0.897 | 0.71 | 0.26 | 0.49 |
+| TF-IDF + SMOTE + Logistic Regression | 0.924 | 0.867 | 0.73 | 0.52 | 0.33 |
 
 Figures are from the English notebook. Random Forest and Decision Tree have no fixed seed, so they shift by a few points between runs.
 

@@ -1,27 +1,26 @@
 # Market Basket Recommender: Which Product Should We Recommend?
 
-Next-product recommendation for a grocery store from 38,765 purchases by 3,898 members (2014-2015, 167 products). Same-day purchases form a basket. Methods learn from purchases before July 2015 and are tested on the baskets of the last six months.
+Next-product recommendation for a grocery store from 38,765 purchases by 3,898 members (2014-2015, 167 products). Same-day purchases form a basket. Methods learn from purchases before July 2015, and we check whether their findings still hold in the last six months.
 
 Data: Groceries Dataset (Kaggle).
 Reference: the "Market Basket Analysis" notebook in Aman Kharwal's data repository. It uses apriori association rules with min support 0.0003, min confidence 0.05, min lift 3 and two-item rules.
 
 ## Evaluation
 
-In each test basket with at least two products, every product is hidden in turn and five products are recommended from the rest. A hit means the hidden product is among the five (hit@5). There are 9,929 test cases; random recommendation would score about 3%.
+The same calculations are repeated on the test period (July–December 2015): does the popularity top 10 stay in the top 10, do the correlations stay positive, and do the apriori rules come out again?
 
 ## Results
 
-| Method | Hit rate (hit@5) | Cases with a recommendation |
-|---|---|---|
-| Popularity ranking (course method) | 24.6% | 100% |
-| Item-item correlation, products bought > 100 times (course method) | 14.3% | 100% |
-| Reference: apriori rules | 0.1% | 6.5% |
+| Method | Training period | Repeated in test period | Share |
+|---|---|---|---|
+| Popularity ranking, top 10 products (course method) | 10 | 7 | 70% |
+| Reference: apriori rules | 17 | 2 | 12% |
 
 ## Key findings
 
-- Two thirds of the baskets hold only two products, and product-to-product correlations are very weak (yogurt–whole milk: 0.09).
-- The reference finds only 17 rules, each resting on 4–7 of 11,484 training baskets. In 9 of the 17 rules, the two products are never bought together in the test period: the rules memorise chance baskets.
-- Popularity ranking works best here; correlation is second and far better than the reference.
+- Two thirds of the baskets hold only two products, and product-to-product correlations are very weak (yogurt–whole milk: 0.09 in training, 0.04 in the test period).
+- The reference finds only 17 rules, each resting on 4–7 of 11,484 training baskets. Only 2 of them come out again in the test period: the rules memorise chance baskets.
+- The popularity ranking is the most stable signal on this data; the first three products keep the same order in both periods.
 
 ## Files
 
@@ -29,7 +28,7 @@ In each test basket with at least two products, every product is hidden in turn 
 |---|---|
 | `Grocery_Recommendation.ipynb` | Notebook |
 | `Groceries_dataset.csv` | Data |
-| `grocery_recommender.pkl` | Popularity list and item-item correlation matrix |
+| `grocery_recommender.pkl` | Popularity table (training period) |
 
 ## Tools
 
