@@ -1,6 +1,6 @@
 # Instagram Reach Analysis: Where and Why Are Posts Seen?
 
-This project visualises 99 Instagram posts of a data science account. For each post the data gives impression sources, likes, saves, comments, shares, profile visits and follows. It then tests how reliable the reference's impression model is.
+This project visualises 99 Instagram posts of a data science account. For each post the data gives impression sources, likes, saves, comments, shares, profile visits and follows. It then compares the reference's impression model with the regression methods from class.
 
 Reference: "Instagram Reach Analysis" by Aman Kharwal, from the assignment's project list.
 - **Visuals:** impression-source distributions, a source pie, caption and hashtag word clouds, and engagement-vs-impression scatter plots.
@@ -15,18 +15,20 @@ Reference: "Instagram Reach Analysis" by Aman Kharwal, from the assignment's pro
 - **Correlation with impressions:** likes 0.90, hashtag impressions 0.89, follows 0.80, profile visits 0.77, saves 0.63, shares 0.48, comments 0.25. These are correlations, not causes; more impressions also produce more likes.
 - **Profile visits to follows:** 31.2% of profile visits turn into follows.
 
-## Model reliability (100 different train/test splits)
+## Model reliability
 
-| Method | Median R² | Worst 10% | Lowest R² | Splits with R² < 0.8 |
-|---|---|---|---|---|
-| Reference: PassiveAggressive | 0.745 | 0.323 | -0.864 | 65% |
-| Linear Regression | 0.845 | 0.715 | 0.579 | 31% |
-| Random Forest | 0.809 | 0.699 | 0.574 | 46% |
-| **Linear Regression (log)** | **0.882** | **0.796** | 0.591 | **12%** |
+On the reference's own split (random_state=42), R²: reference PassiveAggressive 0.945, Linear Regression (log) 0.869, Linear Regression 0.802, Random Forest 0.735.
 
-- **The reference's 0.94 does not hold up:** it is reproduced on its own split (0.945), but it comes from a lucky split.
+On five other splits (random_state 0–4), R² ranges:
+- Reference PassiveAggressive: 0.17–0.944
+- **Linear Regression (log): 0.80–0.90**
+- Linear Regression: 0.76–0.87
+- Random Forest: 0.71–0.89
+
+- **The reference's 0.94 does not hold up:** it is reproduced on its own split, but other splits drop it as low as 0.17.
 - **Same split, different seed:** changing only the model seed moves R² between 0.869 and 0.945.
 - **Retrospective, not a forecast:** all six features are measured after a post has been seen, so the model explains reach after the fact. It cannot forecast a new post's reach.
+- `PassiveAggressiveRegressor` was removed in scikit-learn 1.10, so the notebook was run with scikit-learn 1.8.
 
 ## Files
 

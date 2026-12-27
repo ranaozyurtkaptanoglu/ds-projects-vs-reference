@@ -1,51 +1,35 @@
-# Adidas Quarterly Revenue Forecasting
+# Adidas Quarterly Revenue Forecast
 
-This project forecasts Adidas' quarterly sales revenue (million euros, 2000Q1–2021Q4, 88 quarters) one year ahead. The data comes from the course's day10 folder.
+This project forecasts Adidas' quarterly revenue (million euros, 2000Q1–2021Q4, 88 quarters) 8 quarters ahead. Models are trained on 2000–2017 and tested on the 8 quarters of 2018–2019, before COVID, with MAE and RMSE.
 
-Methods are compared with a rolling-origin test:
-- Training ends in turn at 2013Q4, 2014Q4, …, 2018Q4.
-- After each end point, the next 4 quarters are forecast. This gives 24 test quarters across 2014–2019.
-- The COVID period, 2020–2021, is evaluated separately.
+Reference: "Business Forecasting" by Aman Kharwal, from the assignment's project list.
+- seasonal_decompose with period=30, although the data is quarterly.
+- SARIMAX(5,1,2)x(5,1,2,12), with a season length of 12 for quarterly data.
+- Trained on all data and forecasting 8 quarters; no test or error measure.
 
-Reference: "Business Forecasting" by Aman Kharwal, from the assignment's project list. The course's TimeSeriesAnalysis notebook follows the same example.
-- Decomposition: `seasonal_decompose` with period 30.
-- Model: SARIMAX(5,1,2)x(5,1,2,12) on quarterly data, so the season length is 12.
-- Forecast: 8 quarters ahead, with no test or error measure.
+## Results (2018–2019 test, MAE in million euros)
 
-## Methods
+- Reference SARIMAX(5,1,2)x(5,1,2,12): **157.6**
+- Linear regression on log revenue, trend + quarter (from class): 195.4
+- Same quarter last year: 364.8
+- SARIMAX, default settings from class: 860.0
 
-- **Same quarter last year:** the simple baseline.
-- **Default SARIMAX:** the model as built in class.
-- **Seasonal SARIMA:** d=1, D=1, season = 4. p, q, P and Q (each 0 or 1) are chosen by AIC on the training data only.
-- **Linear regression:** log revenue on trend, quarter dummies and the value from 4 quarters earlier, forecast recursively.
-- **Reference SARIMAX(5,1,2)x(5,1,2,12)**.
-
-## Results (MAPE)
-
-| Method | 2014–2019 (rolling) | 2020–2021 (COVID) |
-|---|---|---|
-| **SARIMA season=4 (AIC choice)** | **4.34%** | 33.59% |
-| Reference SARIMAX(5,1,2)x(5,1,2,12) | 5.03% | 34.30% |
-| Regression (trend + quarter + lag) | 5.31% | 39.20% |
-| Same quarter last year | 8.57% | 21.59% |
-| SARIMAX default (class) | 13.01% | 17.83% |
+Quarterly revenue in the test period is 5,234–6,410 million euros, so the best errors are about 3–3.5% of revenue.
 
 ## Key findings
 
-- **Best model:** the correct season length (4) with a small AIC-chosen model gives the lowest error.
-- **Why the reference still does well:** its season of 12 quarters is a multiple of 4, so it compares the same quarter. It is still over-parameterised and was never tested.
-- **The class default has no seasonality:** the default SARIMAX has no seasonal component and ends up worse than "same quarter last year".
-- **COVID cannot be forecast from history:** no method foresees the 2020 decline. The default SARIMAX's lower COVID error comes from not expecting growth, not from skill.
-- **Final model:** SARIMA(1,1,1)x(0,1,1,4) on all data. It forecasts 2022 quarters of 5.0–6.1 billion euros.
+- The reference model works because 12 is a multiple of 4, but it is larger than needed and never tested.
+- A simple log trend + quarter regression from class comes close to it.
+- The default SARIMAX has no seasonality and fails.
+- The 2020 COVID drop cannot be learned from past sales; the 2022–2023 forecast is uncertain.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `Adidas_Sales_Forecast.ipynb` | Notebook (English) |
-| `Adidas_Sales_Forecast_TR.ipynb` | Notebook (Turkish) |
-| `adidas_sarima_model.pkl` | Final SARIMA model, fitted on 2000–2021 |
+| `Adidas_Sales_Forecast.ipynb` | Notebook |
 | `adidas-quarterly-sales.csv` | Data |
+| `adidas_sarima_model.pkl` | Reference SARIMAX fitted on all data, used for the 2022–2023 forecast |
 
 ## Tools
 

@@ -9,25 +9,22 @@ Reference: "Article Recommendation System with Machine Learning" by Aman Kharwal
 - The reference reports no evaluation; it shows one example (Agglomerative Clustering → 4 clustering articles).
 - Its `TfidfVectorizer(input=articles, ...)` argument raises an error in current scikit-learn; it had no effect in old versions, so only that argument was removed.
 
-## Methods (from class)
+## Method (from class)
 
-- **Vectorizers:** CountVectorizer and TfidfVectorizer. Each was tried with and without English stop words, with single words and with 1–2 word phrases: 8 settings.
-- **Fixed recommendation function:** the article itself is removed, and only the first of two identical texts is kept as a candidate.
-- **Selection:** the articles were split into 17 validation and 17 test queries, keeping topic shares. The setting with the best validation result is selected; on a tie, the first in the table wins.
-- **Stability:** the split and the selection were repeated with 100 different `random_state` values.
-- **Final model:** the same rule applied with all 34 articles as validation. It selected CountVectorizer with stop words removed and single words.
+- **Vectorizer:** CountVectorizer from class, with English stop words removed, instead of the reference's TF-IDF.
+- **Fixed recommendation step:** articles with similarity above 0.99 (the article itself and copies of the same text) are not candidates; the 4 most similar of the rest are recommended.
+- The fix is also applied to the reference's TF-IDF, to separate the effect of the two changes.
 
-## Results
+## Results (precision@4, all 34 articles)
 
-| Method | Validation (rs=42) | Test (rs=42) | Mean test over 100 splits |
-|---|---|---|---|
-| Random recommendation | | | 0.159 |
-| Reference: TF-IDF, stop words removed | 0.529 | 0.471 | 0.496 |
-| **Setting selected on validation** | 0.603 | 0.412 | **0.547** |
+- Random recommendation: 0.159
+- Reference: TF-IDF, stop words removed: 0.500
+- TF-IDF with the fixed recommendation step: 0.485
+- **CountVectorizer with the fixed step: 0.566**
 
-Precision@4 by topic, all 34 articles (in-sample for the final model):
+Precision@4 by topic:
 
-| Topic | Final model | Reference |
+| Topic | CountVectorizer | Reference |
 |---|---|---|
 | Python tips | 0.75 | 0.38 |
 | Clustering | 0.96 | 0.96 |
@@ -38,11 +35,10 @@ Precision@4 by topic, all 34 articles (in-sample for the final model):
 
 ## Key findings
 
-- **Selection beats the reference in 92 of 100 splits:** the mean test result is 0.547 against 0.496.
-- **A single split is misleading:** at `random_state=42` the selected setting stayed below the reference. With 17 queries, one recommendation changes the result by 0.015.
-- **The reference recommends the article being read:** the same text appears twice (rows 2 and 5). `argsort()[-5:-1]` then puts the article itself, or its copy, in the list. These two hits also inflate the reference's NLP score; without them it is 0.20, the same as the final model.
+- **The reference recommends the article being read:** the same text appears twice (rows 2 and 5), and `argsort()[-5:-1]` then puts the article itself, or its copy, in the list. This inflates its score; fixing it lowers TF-IDF to 0.485.
 - **The biggest gain is in Python tips:** "python" appears in 23 of 34 articles, so TF-IDF lowers its weight. CountVectorizer keeps the Python articles together.
-- **About half of the recommendations are off-topic for both methods.** Book lists are written with the words of their field, so a deep-learning book list gets deep-learning articles. That may still be a useful recommendation, which shows a limit of the labels.
+- **About half of the recommendations are off-topic for both methods.** Book lists are written with the words of their field, so a deep-learning book list gets deep-learning articles; that may still be useful.
+- With 34 articles, one recommendation changes the result by about 0.007; differences should be read with care.
 
 ## Limits
 
@@ -56,7 +52,7 @@ Precision@4 by topic, all 34 articles (in-sample for the final model):
 |---|---|
 | `Article_Recommender.ipynb` | Notebook (English) |
 | `Article_Recommender_TR.ipynb` | Notebook (Turkish) |
-| `article_recommender.pkl` | Fitted CountVectorizer, titles, 4 recommendations per article and similarity matrix |
+| `article_recommender.pkl` | Fitted CountVectorizer, titles and the table of 4 recommendations per article |
 | `articles.csv` | The 34 articles (from Aman Kharwal's Website-data repository) |
 
 ## Tools

@@ -9,28 +9,29 @@ Reference: "Data Science Project on – Handwritten Digits" by Aman Kharwal, fro
 
 ## Method
 
-- **Same test split as the reference:** 450 images. 20% of the training data (270 images) was kept as validation, so the model could be selected without looking at the test.
-- **Classifiers from class, default settings:** GaussianNB, BernoulliNB, MultinomialNB, LogisticRegression, KNN, DecisionTree, RandomForest, GradientBoosting, AdaBoost and SVC.
-- **Neural networks:** an ANN and a CNN, with pixels scaled by dividing by 16, Dropout and EarlyStopping. Each was trained with 3 seeds and compared by its mean.
-- **Selection:** the model with the best validation accuracy was retrained on all training data and measured once on the test.
+- **Same test split as the reference:** 450 images; all models are trained on the same training data and measured on the same test images.
+- **Classifiers from class, default settings,** in the `algo_test` style of a model list and a loop: GaussianNB, BernoulliNB, LogisticRegression, KNN, DecisionTree, RandomForest, GradientBoosting and SVC.
+- **Neural networks:** an ANN and the MNIST CNN from class, with pixels divided by 16, a 10% validation split, Dropout and EarlyStopping.
 
-## Results
+## Results (test accuracy, 450 images)
 
-| Model | Validation | Test | Test errors |
-|---|---|---|---|
-| Reference: GaussianNB | 86.7% | 83.3% | 75 |
-| LogisticRegression | 97.0% | 95.1% | |
-| RandomForest | 98.2% | 97.8% | |
-| KNN | 99.3% | 98.0% | |
-| CNN (mean of 3 seeds) | 99.4% | 98.7% | |
-| **SVC (selected)** | **99.6%** | **99.1%** | **4** |
+- **SVC: 99.1% (4 errors)**
+- KNN: 98.0%
+- RandomForest: 97.8%
+- ANN and CNN: 97.3–97.8% (they change slightly from run to run)
+- GradientBoosting: 95.3%
+- LogisticRegression: 95.1%
+- BernoulliNB: 85.1%
+- DecisionTree: 84.0% (100% in training: it memorises)
+- Reference GaussianNB: 83.3% (75 errors)
 
 ## Key findings
 
-- **The selected SVC cuts test errors from 75 to 4.** Its training (99.5%) and validation (99.6%) accuracies are almost equal, so it does not memorise.
-- **Naive Bayes does not fit images:** it assumes independent, normally distributed pixels. Neighbouring pixels move together, and 49% of all pixel values are exactly 0. The reference's most frequent error is reading 2 as 8 (15 times); SVC never makes it.
-- **CNN is close but not better here:** on tiny 8x8 images it reaches 99.4% on validation. The gap to SVC is less than one validation error.
+- **SVC cuts test errors from 75 to 4.** Its training (99.5%) and test (99.1%) accuracies are almost equal, so it does not memorise.
+- **Naive Bayes does not fit images:** it assumes independent, normally distributed pixels. The reference's most frequent error is reading 2 as 8; SVC never makes it.
+- **The CNN is close but not better here:** on tiny 8x8 images it stays below SVC.
 - **Most of SVC's 4 errors are ambiguous:** for example, a 9 with an open loop that looks like a 5.
+- Because all models are compared on the same test data, picking the best is a little optimistic; the 16-point gap to Naive Bayes is still very large.
 - **A naming error in the reference:** it calls the method "unsupervised learning", but training on labels makes it supervised classification.
 
 ## Files
@@ -39,7 +40,7 @@ Reference: "Data Science Project on – Handwritten Digits" by Aman Kharwal, fro
 |---|---|
 | `Handwritten_Digits.ipynb` | Notebook (English) |
 | `Handwritten_Digits_TR.ipynb` | Notebook (Turkish) |
-| `digits_model.pkl` | Selected SVC model, trained on the full training split |
+| `digits_model.pkl` | SVC model, trained on the training split |
 
 The data loads from scikit-learn (`load_digits`), so no data file is needed.
 
