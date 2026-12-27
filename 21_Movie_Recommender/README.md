@@ -1,54 +1,44 @@
-# Movie Recommendation: Class Methods vs a Hybrid Recommender
+# Movie Recommender: Popularity, Correlation and Hybrid Recommendation
 
-This project compares recommendation methods on MovieLens 100k: 100,000 ratings by 943 users on 1,682 movies, September 1997 – April 1998. The data comes from the course's day10 folder.
+This project recommends 10 movies per user on the MovieLens 100k data (943 users, 1,682 movies, 100,000 ratings, September 1997 – April 1998). It trains on the first 80% of the ratings by time and tests on the last 20%, for the 109 users who also rated before the cut-off (7 March 1998).
 
-The data is split by time:
-- **Training:** the first 80% of ratings.
-- **Test:** ratings after 7 March 1998. They come from the 109 users who also rated before that date.
+Measures:
+- Hit rate: the share of users for whom at least one of the 10 recommendations was watched (rated) in the test period.
+- Precision@10: the share of recommendations that were watched.
 
-Each method recommends 10 unwatched movies per user. A recommendation counts as a hit if the user rated that movie in the test period.
+Methods from class:
+- Popularity: the most rated movies (value_counts), excluding movies the user already watched.
+- Popularity of the last two weeks before the cut-off.
+- Similar movies by correlation: pivot_table + corrwith, for movies with more than 100 ratings (example: Star Wars).
 
 Reference: "Hybrid Recommendation System" by Aman Kharwal, from the assignment's project list.
-- Content part: TF-IDF content similarity.
-- Collaborative part: Surprise SVD.
-- The two top-10 lists are merged with `set()`, so their order is arbitrary.
-- The reference reports no evaluation.
-- Its data (`fashion_products.csv`) was not reachable from here, so the same method is applied to MovieLens. The content text is movie ID, title and genres.
+- TF-IDF content similarity combined with Surprise SVD; the two lists are merged with set and cut to 10.
+- Its fashion data is not reachable here, so the same method is applied to MovieLens. It has no evaluation.
 
-## Methods (from class)
+## Results (test period)
 
-- **Popularity:** the most rated movies over the whole training period, or over the last N days. N was chosen on a validation split inside training: 7, 14, 30 and 60 days were tried, and 14 was best.
-- **Correlation:** a `pivot_table` user-movie matrix with `corr` (at least 30 common users). Candidates are movies with more than 100 ratings. Correlations with the user's 4–5 rated movies are summed.
-- **Nearest neighbour:** genre cosine distance plus popularity difference.
-
-## Results (109 test users)
-
-| Method | Hit rate | Precision@10 | Recall@10 |
-|---|---|---|---|
-| **Popularity (last 14 days)** | **71.6%** | **0.174** | **0.153** |
-| Popularity (whole period) | 50.5% | 0.128 | 0.063 |
-| Correlation (>100 ratings) | 38.5% | 0.108 | 0.035 |
-| Nearest neighbour (genre + popularity) | 31.2% | 0.077 | 0.025 |
-| Reference: content (TF-IDF) | 31.2% | 0.045 | 0.033 |
-| Reference: collaborative (SVD) | 36.7% | 0.072 | 0.042 |
-| Reference: hybrid | 36.7% | 0.057 | 0.046 |
+| Method | Hit rate | Precision@10 |
+|---|---|---|
+| Popularity, last two weeks | **72.5%** | **0.177** |
+| Popularity, whole period | 46.8% | 0.128 |
+| Reference: content (TF-IDF) | 31.2% | 0.045 |
+| Reference: collaborative (SVD) | 36.7% | 0.072 |
+| Reference: hybrid | 36.7% | 0.057 |
 
 ## Key findings
 
-- **Recent popularity is best:** it gets about twice the hit rate and three times the recall of the reference hybrid. Users watch what everyone is watching at that time.
-- **The merge adds nothing:** the hybrid's `set()` merge does not raise SVD's hit rate, and it lowers precision.
-- **Personal-similarity methods pick old films:** SVD and correlation bring forward old catalogue movies, while users watch new releases.
-- **The test sample is small:** with 109 test users, small differences should not be read as meaningful. The 33-point gap between recent popularity and the rest is large.
+- The movies users watch next are best predicted by what everyone was watching in the last two weeks (Titanic, Air Force One, Good Will Hunting).
+- Correlation finds similar movies well (Star Wars → The Empire Strikes Back, Return of the Jedi) but recommends older catalogue movies.
+- The reference's hybrid does not beat SVD alone: merging with set makes the order arbitrary.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `Movie_Recommender.ipynb` | Notebook (English) |
-| `Movie_Recommender_TR.ipynb` | Notebook (Turkish) |
-| `movie_popularity_recommender.pkl` | Ranked list of last-14-days popular movies, with titles |
-| `u.data`, `u.item`, `u.genre` | MovieLens 100k files |
+| `Movie_Recommender.ipynb` | Notebook |
+| `u.data`, `u.item`, `u.genre` | MovieLens 100k data |
+| `movie_popularity_recommender.pkl` | The 50 most popular movies of the last two weeks |
 
 ## Tools
 
-Python, NumPy, pandas, Matplotlib, scikit-learn, scikit-surprise
+Python, NumPy, pandas, Matplotlib, seaborn, scikit-learn, scikit-surprise

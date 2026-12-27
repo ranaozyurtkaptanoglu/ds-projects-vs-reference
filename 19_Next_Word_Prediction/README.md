@@ -1,51 +1,45 @@
-# Next Word Prediction: Sherlock Holmes Stories
+# Next Word Prediction: the Sherlock Holmes Text
 
-This project predicts the next word in the text of *The Adventures of Sherlock Holmes* (Project Gutenberg, 104,410 words). The last 10% of the book is held out as unseen test text, giving 9,305 next-word predictions. All settings were chosen on a validation part inside the training data; the test text was used once, at the end.
+This project predicts the next word in *The Adventures of Sherlock Holmes* (Project Gutenberg, about 105,000 words). The first 90% of the lines are used for training and the last 10% as unseen test text. Accuracy means the share of test words where the forecast equals the word that actually comes.
+
+Our solution counts words with the pandas and Counter tools from class:
+- Most frequent word: always suggest "the".
+- Previous word table: for each word, the word that most often follows it in training.
+- Two previous words table: the same count for two-word pairs, falling back to the previous word table for unseen pairs.
+
+We also train an LSTM with the methods from class against memorisation: Keras Tokenizer and pad_sequences as in the reference, Embedding(100) → LSTM(150) → Dropout(0.5) → softmax, validation_split=.10 and EarlyStopping(patience=10, restore_best_weights=True).
 
 Reference: "Next Word Prediction Model" by Aman Kharwal, from the assignment's project list.
-- Model: Embedding(100) → LSTM(150) → softmax, trained with adam for 100 epochs.
-- Sequences: built line by line from the same Sherlock Holmes text.
-- Reported result: training accuracy only (86.5%). There is no validation or test evaluation.
+- Keras Tokenizer, per-line word sequences, pad_sequences.
+- Embedding(100) → LSTM(150) → softmax, adam, 100 epochs.
+- It uses no test data and reports only the training accuracy (86.5%).
+- Here it is trained once on our training lines (about 83 minutes), saved, and measured on the same test lines.
 
-## Methods
+## Results (unseen test text)
 
-- **Count-based tables:** most frequent word, previous-word table (bigram), and a mixed table. The mixed table interpolates the previous two words, the previous word and overall word frequency (0.6 / 0.3 / 0.1), backing off when a pair was never seen.
-- **LSTM:** Embedding(100) → LSTM(150) → Dropout(0.5) → softmax, with EarlyStopping (patience 3).
-  - The context ignores line breaks: the previous 16 words are used, because lines break mid-sentence.
-  - Validation showed that a 256-unit LSTM and a two-layer LSTM were worse.
-- **Combination:** a weighted average of LSTM and mixed-table probabilities. The LSTM weight (0.6) was chosen on validation.
-
-## Results (unseen test text, 9,305 predictions)
-
-| Method | Top-1 | Top-5 | Training top-1 | Training time |
-|---|---|---|---|---|
-| Most frequent word | 5.2% | 16.6% | – | – |
-| Previous-word table | 14.6% | 32.4% | – | seconds |
-| Mixed table (previous two + one words) | 15.5% | 34.1% | – | seconds |
-| LSTM (stream context, Dropout, EarlyStopping) | 14.0% | 31.5% | 16.3% | 4.6 min |
-| **LSTM + mixed table (weight 0.6)** | **15.6%** | **35.1%** | – | 4.6 min |
-| Reference: LSTM, 100 epochs | 8.0% | 21.1% | 40.8% | 82.8 min |
+- Most frequent word: 4.8%
+- Previous word table: 12.9%
+- Two previous words table: 13.5%
+- LSTM with validation, Dropout and EarlyStopping: 13.2% (15.0% on its training data, 15 epochs)
+- Reference LSTM: 8.0% (40.8% on its training data)
 
 ## Key findings
 
-- **Best method:** the combination of LSTM and mixed table. It makes almost twice as many correct first predictions as the reference.
-- **LSTM on its own:** it does not memorise (16.3% training vs 14.0% test). It is still slightly behind the count tables, since one book is little data for a 7,755-word output layer.
-- **The reference memorises:** measured with its own predictions, it is right 40.8% of the time on training data but only 8.0% on unseen text.
-- **The reported training accuracy could not be confirmed:** Keras reported 82.6% training accuracy at epoch 100. Predictions on the same data give 40.8%, so only directly measured numbers are used in the comparison.
+- Validation, Dropout and EarlyStopping raise the same LSTM from 8.0% to 13.2% on unseen text and almost remove the training–test gap.
+- The count tables come very close to the LSTM and are built in seconds.
+- The reference's high training accuracy comes from memorisation; without test data this does not show on its page.
+- The tables' test also counts words missing from the training vocabulary as wrong, which the LSTMs drop, so the tables' measurement is the harder one.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `Next_Word_Prediction.ipynb` | Notebook (English) |
-| `Next_Word_Prediction_TR.ipynb` | Notebook (Turkish) |
-| `next_word_lstm.keras` | LSTM model |
-| `next_word_tokenizer.pkl` | Keras Tokenizer (word dictionary) |
-| `next_word_tables.pkl` | Mixed-table counts and LSTM blend weight |
-| `next_word_reference.keras` | Reference model (100 epochs), loaded so the notebook does not retrain it for 83 minutes |
-| `*_history.csv` | Training histories |
-| `sherlock.txt` | Text (Project Gutenberg) |
+| `Next_Word_Prediction.ipynb` | Notebook |
+| `sherlock.txt` | Data |
+| `next_word_table.pkl`, `next_word_table3.pkl` | Previous word and two previous words tables |
+| `next_word_lstm.h5` | LSTM with validation, Dropout and EarlyStopping |
+| `next_word_reference.keras` | Reference LSTM, trained once and saved |
 
 ## Tools
 
-Python, NumPy, pandas, Matplotlib, TensorFlow/Keras
+Python, NumPy, pandas, Matplotlib, TensorFlow/Keras, joblib

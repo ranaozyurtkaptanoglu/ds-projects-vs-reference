@@ -25,20 +25,15 @@ Reference: "Credit Card Clustering" by Aman Kharwal, from the assignment's proje
 
 ## Comparison
 
-The two solutions are built in different data spaces, so their silhouette scores cannot be compared directly. They are compared on two other measures instead:
-- Stability: the mean Adjusted Rand Index between solutions from 10 random seeds.
-- Behaviour separation: the share of each of the 17 behaviours' variance explained by the segments, averaged over the 17. It is computed on the same log + StandardScaler scale for both solutions.
+The two solutions are built in different data spaces, so their silhouette scores cannot be compared directly. They are compared on segment sizes and on the segment medians of the same behaviour columns.
 
-| Solution | Segments | Smallest segment | Stability (ARI) | Behaviour separation |
-|---|---|---|---|---|
-| Our KMeans (17 features, log + StandardScaler) | 4 | 16.8% | 0.815 | **0.441** |
-| Reference KMeans (3 raw columns) | 5 | 0.3% (24 customers) | 0.790 | 0.152 |
+- Segment sizes: ours 17%–30% each; the reference has one segment with 60% of the customers and one with 0.3% (24 customers).
+- What separates the segments: our segments differ by how the card is used (cash advance, instalments, purchases, purchase frequency) while their credit limits stay close (2,000–6,000). The reference's segments differ mostly by credit limit (2,000 to 17,000); it partly separates cash advance users, and its 24-customer segment consists only of extreme spenders (median purchases 26,009).
 
 ## Key findings
 
-- **Stability:** The two solutions are about equally stable.
-- **What separates the segments:** The reference's segments are mostly credit-limit bands: they explain 72% of the variance in credit limit, but only 5% in purchase frequency and 15% in cash advance. Our segments separate how the card is used: purchase frequency 79%, purchases 68%, instalments 63% and cash advance 53%.
-- **Unscaled amounts:** Without scaling, 24 extreme spenders (mean purchases 27,691) form a reference segment of their own.
+- The reference mostly answers "how much limit do they have"; our segmentation answers "how do they use the card".
+- **Unscaled amounts:** Without scaling, 24 extreme spenders form a reference segment of their own.
 
 ## Files
 
