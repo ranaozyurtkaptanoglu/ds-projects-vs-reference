@@ -6,42 +6,31 @@ Reference: "Sign Language Classification with Python" by Aman Kharwal, from the 
 - A CNN with two Conv2D(32) layers and Dense(512).
 - Strong augmentation: 40° rotation, shifts, zoom and horizontal flip.
 - 10 epochs, with the test set used as validation during training.
-- `model.evaluate` is called on unscaled (0–255) test images, although training used images divided by 255.
 
-The reference's data, Sign Language MNIST (letters, on Kaggle), could not be reached. The same method was applied to this digit dataset, with 10 outputs instead of 26. `fit_generator` and `predict_classes` were replaced by their current equivalents.
+The reference's data, Sign Language MNIST (letters, on Kaggle), could not be reached. The same method was applied to this digit dataset, with 10 outputs instead of 26. `fit_generator` was replaced by `fit`.
 
 ## Method
 
 - **Student groups:** the file numbers are sequential per student (IMG_1118 = 0, IMG_1119 = 1, …). This gives 220 groups, 190 of them with all ten digits.
-- **Main evaluation, split by student:**
-  - training: 140 students
-  - validation: 36 students
-  - test: 44 students (416 photos)
-  - Test and validation hands are never seen in training.
-- **Random split:** an 80/20 split by photo, as in the reference, used for comparison.
-- **Candidates on validation students** (2 seeds each):
-  - reference network with and without flip
-  - the class CNN (day12 pattern: Conv2D 32-64, Dense 128, Dropout, EarlyStopping, 64x64 colour), with and without light augmentation (no flip)
-  - frozen VGG16 transfer learning
-- **Final measurement:** the selected model and the reference, each with 3 seeds, on the test students.
+- **Split by student:** 176 training students and 44 test students (416 photos). Test hands are never seen in training.
+- **Reference:** its CNN as it is (28x28 grey, flip, 10 epochs), on the same test students.
+- **CNN from class:** the day12 skin cancer pattern (Conv2D 32-64, Dense 128) with Dropout(0.5), a 10% validation split and EarlyStopping, 64x64 colour images, no augmentation.
+- **VGG16 transfer learning from class:** frozen ImageNet VGG16 + Flatten + Dense(1024).
 
-## Results
+## Results (test students, 416 photos; two runs)
 
-| Model | Validation students | Test students (mean of 3 seeds) |
-|---|---|---|
-| Reference CNN (flip, 10 epochs) | 51.8% | 48.0% |
-| Reference CNN, no flip | 67.5% | |
-| VGG16 transfer learning | 92.7% | |
-| Class CNN, no augmentation | 94.2% | |
-| **Class CNN, light augmentation without flip (selected)** | **98.1%** | **98.2%** |
+- Reference CNN: 64.2% / 64.9%
+- CNN from class: 92.5% / 88.9%
+- **VGG16 transfer learning from class: 93.0% / 93.8%**
+
+Results change from run to run because the weights start randomly.
 
 ## Key findings
 
-- **The reference is unstable.** On the random split, three seeds give 63%, 10% and 43%; the 10% run collapses to chance. Its training accuracy (10–39%) is lower than its validation accuracy, so 10 epochs with heavy augmentation leave it under-trained.
-- **Horizontal flipping hurts.** Switching it off alone raises validation from 51.8% to 67.5%. Flipping turns a right hand into a left hand.
-- **The unscaled test images matter little.** Evaluating on raw pixels changes accuracy by only 2–3 points.
-- **The selected CNN reaches 98.2% on unseen students.** On the random split it gets 96.8%, so photos of the same student in training did not inflate the result here.
-- **4 is the hardest digit.** In the first seed's model, 6 of 42 photos of 4 were missed, and 4 of them were read as 6. The errors gather in a few students.
+- **The reference is under-trained:** its training accuracy is only about 40% after 10 epochs with heavy augmentation, and the horizontal flip turns a right hand into a left hand.
+- **The methods from class are 24–29 points ahead** on students never seen in training; VGG16 is the most stable.
+- **The hardest digits** are those whose signs differ by a single finger (6, 7, 8, 9).
+- In an earlier version, light augmentation without flipping took the CNN to 98%; augmentation was not used in class, so it is not in this version.
 
 ## Files
 
@@ -49,10 +38,10 @@ The reference's data, Sign Language MNIST (letters, on Kaggle), could not be rea
 |---|---|
 | `Sign_Language_Digits.ipynb` | Notebook (English) |
 | `Sign_Language_Digits_TR.ipynb` | Notebook (Turkish) |
-| `sign_digits_cnn.keras` | Selected CNN (first seed), input 64x64x3 scaled to 0–1 |
+| `sign_digits_cnn.h5` | CNN from class, input 64x64x3 scaled to 0–1 |
 | `Dataset.zip` | Unzip next to the notebook to get the `Dataset/0..9` folders (with the dataset's LICENSE and README) |
 
-The notebook also needs `vgg16_weights_tf_dim_ordering_tf_kernels_notop.h5` (ImageNet VGG16 weights, no top) in the same folder.
+The notebook also needs `vgg16_weights_tf_dim_ordering_tf_kernels_notop.h5` (ImageNet VGG16 weights, no top) in the parent folder (`../`).
 
 ## Tools
 
