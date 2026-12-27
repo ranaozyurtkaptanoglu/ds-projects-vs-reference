@@ -23,7 +23,7 @@ Both solutions use the same 2,236 customers. KMeans without a fixed seed gives s
 | Segment | Customers | Income | Spending | Campaign response |
 |---|---|---|---|---|
 | Affluent big spenders without children | about 680–735 | about 74,000 | about 1,260 | about 25% |
-| Middle-income, deal-loving families | about 475–525 | about 56,000 | about 700 | about 14–15% |
+| Middle-income, deal-loving families | about 475–525 | about 55,500–56,500 | about 700 | about 14–15% |
 | Low-income, low-spending families | about 1,025–1,035 | about 34,600 | about 105 | about 8–9% |
 
 ## Key findings

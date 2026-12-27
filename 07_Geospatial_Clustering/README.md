@@ -12,10 +12,8 @@ Data: Food Delivery Dataset (Kaggle, Gaurav Malik), cleaned version used in the 
 | Choosing the number of groups | Silhouette score and elbow method (2–25) | No criterion, 3 chosen |
 | Zones | 22 (one per city) | 2 |
 | Silhouette | 0.95 | 0.51 |
-| Average distance to zone centre | about 6.4 km | about 417 km |
-| Largest distance to zone centre | about 45 km | about 1,349 km |
 
-Both solutions are measured on the same 41,953 clean rows. Distances use 1 degree ≈ 111 km.
+Both solutions are measured on the same 41,953 clean rows.
 
 ## Key findings
 
