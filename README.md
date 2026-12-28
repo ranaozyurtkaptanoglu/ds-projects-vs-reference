@@ -1,6 +1,6 @@
 # Data Science Projects vs Reference Solutions
 
-29 data science projects chosen from two public project lists ("85 Data Science Projects" and "230 Machine Learning Projects with Python"). Each project solves the problem with its own code and compares the result with the reference solution on the same data, using a validation set for every choice and a separate test set for the final number.
+28 data science projects chosen from two public project lists ("85 Data Science Projects" and "230 Machine Learning Projects with Python"). Each project solves the problem with its own code and compares the result with the reference solution on the same data, using a validation set for every choice and a separate test set for the final number.
 
 Each folder has an English and a Turkish notebook, a README with the results, and the saved model where there is one.
 
@@ -34,12 +34,10 @@ Each folder has an English and a Turkish notebook, a README with the results, an
 | 26 | [Article Recommendation: How Accurate Are Content-Based Recommendations](26_Article_Recommender/) | Recommender Systems |
 | 27 | [Handwritten Digit Recognition: From Naive Bayes to CNN](27_Handwritten_Digits/) | Computer Vision |
 | 28 | [Sign Language Digits: CNN Accuracy on People Never Seen Before](28_Sign_Language_Digits/) | Computer Vision |
-| 29 | [AI Car Salesman: Single-Step RAG vs a Multi-Agent System](29_Car_Salesman_Agents/) | AI Agents |
 
 ## Notes
 
 - Large model files are not in this repository: the flower recognition model (project 09), the two LSTM models of project 19 (`next_word_lstm.keras`, `next_word_reference.keras`) and the ImageNet VGG16 weights used in project 28 (`vgg16_weights_tf_dim_ordering_tf_kernels_notop.h5`, downloadable from the Keras applications release).
 - Project 28: unzip `Dataset.zip` next to the notebook.
-- Project 29 runs a local model with Ollama (qwen3:8b); no API key is needed.
 
 Author: Rana Özyurt Kaptanoğlu
